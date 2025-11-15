@@ -19,37 +19,74 @@ namespace CloudBlog.API.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Post>>> GetPosts()
         {
-            return null;
+            var posts = await _repository.GetAllPosts();
+            return Ok(posts);
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<Post>> GetPost(int id)
         {
-            return null;
+            var post = await _repository.GetPostById(id);
+            if (post == null) return NotFound();
+            else return Ok(post);
         }
 
         [HttpPost]
         public async Task<ActionResult<Post>> CreatePost(CompletePostDto postDto)
         {
-            return null;
+            var post = new Post
+            {
+                Title = postDto.Title,
+                Content = postDto.Content
+            };
+
+            await _repository.CreatePost(post);
+            return CreatedAtAction(nameof(GetPost), new { id = post.Id }, post);
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdatePost(int id, CompletePostDto postDto)
         {
-            return null;
+            var post = await _repository.GetPostById(id);
+            if (post == null) return NotFound();
+            else
+            {
+                post.Title = postDto.Title;
+                post.Content = postDto.Content;
+                post.UpdatedDate = DateTime.UtcNow;
+
+                await _repository.UpdatePost(post);
+                return Ok(post);
+            }
         }
 
         [HttpPatch("{id}")]
         public async Task<IActionResult> PatchPost(int id, PartialPostDto patchDto)
         {
-            return null;
+            var post = await _repository.GetPostById(id);
+            if (post == null) return NotFound();
+            else
+            {
+                // Apply partial updates 
+                if (patchDto.Title != null) post.Title = patchDto.Title;
+                if (patchDto.Content != null) post.Content = patchDto.Content;
+                post.UpdatedDate = DateTime.UtcNow;
+
+                await _repository.UpdatePost(post);
+                return Ok(post);
+            }
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeletePost(int id)
         {
-            return null;
+            var post = await _repository.GetPostById(id);
+            if (post == null) return NotFound();
+            else
+            {
+                await _repository.DeletePost(id);
+                return NoContent();
+            }
         }
 
         }
