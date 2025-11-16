@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CloudBlog.Core.Models;
+﻿using CloudBlog.Core.Models;
 using CloudBlog.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using static CloudBlog.API.DTOs.CommentsDtos;
 
 namespace CloudBlog.API.Controllers
 {
@@ -9,95 +9,71 @@ namespace CloudBlog.API.Controllers
     [ApiController]
     public class CommentsController : ControllerBase
     {
-        private readonly CloudBlogDbContext _context;
+        private readonly ICommentRepository _repository;
 
-        public CommentsController(CloudBlogDbContext context)
+        public CommentsController(ICommentRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
 
-        // GET: api/Comments
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Comment>>> GetComments()
+        public async Task<ActionResult<IEnumerable<Comment>>> GetAllComments()
         {
-            return await _context.Comments.ToListAsync();
+            var comments = await _repository.GetAllComments();
+            return Ok(comments);
         }
 
-        // GET: api/Comments/5
         [HttpGet("{id}")]
         public async Task<ActionResult<Comment>> GetComment(int id)
         {
-            var comment = await _context.Comments.FindAsync(id);
-
-            if (comment == null)
-            {
-                return NotFound();
-            }
-
-            return comment;
+            var comment = await _repository.GetCommentById(id);
+            if (comment == null) return NotFound();
+            else return Ok(comment);
         }
 
-        // PUT: api/Comments/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutComment(int id, Comment comment)
+        public async Task<IActionResult> UpdateComment(int id, CompleteCommentDto commentDto)
         {
-            if (id != comment.Id)
+            var comment = await _repository.GetCommentById(id);
+            if (comment == null) return NotFound();
+            else
             {
-                return BadRequest();
-            }
+                comment.Name = commentDto.Name;
+                comment.Email = commentDto.Email;
+                comment.Content = commentDto.Content;
 
-            _context.Entry(comment).State = EntityState.Modified;
-
-            try
-            {
-                await _context.SaveChangesAsync();
+                await _repository.UpdateComment(comment);
+                return Ok(comment);
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!CommentExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return NoContent();
         }
 
-        // POST: api/Comments
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPost]
-        public async Task<ActionResult<Comment>> PostComment(Comment comment)
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> PatchComment(int id, PartialCommentDto patchDto)
         {
-            _context.Comments.Add(comment);
-            await _context.SaveChangesAsync();
+            var comment = await _repository.GetCommentById(id);
+            if (comment == null) return NotFound();
+            else
+            {
+                if (patchDto.Name != null) comment.Name = patchDto.Name;
+                if (patchDto.Email != null) comment.Email = patchDto.Email;
+                if (patchDto.Content != null) comment.Content = patchDto.Content;
 
-            return CreatedAtAction("GetComment", new { id = comment.Id }, comment);
+                await _repository.UpdateComment(comment);
+                return Ok(comment);
+            }
+
         }
 
-        // DELETE: api/Comments/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteComment(int id)
         {
-            var comment = await _context.Comments.FindAsync(id);
-            if (comment == null)
+            var comment = await _repository.GetCommentById(id);
+            if (comment == null) return NotFound();
+            else
             {
-                return NotFound();
+                await _repository.DeleteComment(id);
+                return NoContent();
             }
-
-            _context.Comments.Remove(comment);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-
-        private bool CommentExists(int id)
-        {
-            return _context.Comments.Any(e => e.Id == id);
         }
     }
 }
