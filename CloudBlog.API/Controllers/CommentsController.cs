@@ -1,5 +1,5 @@
 ﻿using CloudBlog.Core.Models;
-using CloudBlog.Infrastructure;
+using CloudBlog.Infrastructure.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using static CloudBlog.API.DTOs.CommentsDtos;
 

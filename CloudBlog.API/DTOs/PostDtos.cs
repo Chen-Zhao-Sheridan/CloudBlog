@@ -6,8 +6,10 @@ namespace CloudBlog.API.DTOs
     {
         public class CompletePostDto
         {
-            [Required, MaxLength(200)]
+            [Required]
+            [MaxLength(200)]
             public string Title { get; set; } = string.Empty;
+
             [Required]
             public string Content { get; set; } = string.Empty;
         }
@@ -16,6 +18,7 @@ namespace CloudBlog.API.DTOs
         {
             [MaxLength(200)]
             public string? Title { get; set; }
+
             public string? Content { get; set; }
         }
     }

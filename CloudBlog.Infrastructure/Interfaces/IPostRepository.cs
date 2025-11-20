@@ -1,6 +1,6 @@
 ﻿using CloudBlog.Core.Models;
 
-namespace CloudBlog.Infrastructure
+namespace CloudBlog.Infrastructure.Interfaces
 {
     public interface IPostRepository
     {

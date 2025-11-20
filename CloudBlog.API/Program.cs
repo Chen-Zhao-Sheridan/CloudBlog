@@ -1,4 +1,5 @@
 using CloudBlog.Infrastructure;
+using CloudBlog.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<CloudBlogDbContext>(opt =>
     opt.UseSqlite(connectionString));
 
+// dependency injection
+builder.Services.AddScoped<IPostRepository, PostsRepository>();
+builder.Services.AddScoped<ICommentRepository, CommentsRepository>();
 
 var app = builder.Build();
 
@@ -27,5 +31,12 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// auto migrate on startup for azure
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<CloudBlogDbContext>();
+    db.Database.Migrate();
+}
 
 app.Run();

@@ -14,7 +14,7 @@ namespace CloudBlog.Core.Models
         public string Name { get; set; } = string.Empty;
 
         [Required]
-        [MaxLength(150)]
+        [MaxLength(150), EmailAddress]
         public string Email { get; set; } = string.Empty;
 
         [Required]
