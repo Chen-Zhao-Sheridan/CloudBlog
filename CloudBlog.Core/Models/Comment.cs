@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace CloudBlog.Core.Models
 {
@@ -23,7 +24,7 @@ namespace CloudBlog.Core.Models
 
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
-        [Required]
-        public required Post Post { get; set; }
+        [JsonIgnore]
+        public Post? Post { get; set; }
     }
 }

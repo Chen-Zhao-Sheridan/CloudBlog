@@ -116,8 +116,7 @@ namespace CloudBlog.API.Controllers
                     PostId = postId,
                     Name = commentDto.Name,
                     Email = commentDto.Email,
-                    Content = commentDto.Content,
-                    Post = post // not too sure if this is correct as this is marked as a nav property? idk
+                    Content = commentDto.Content
                 };
 
                 await _commentRepository.CreateComment(comment);
